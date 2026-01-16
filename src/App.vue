@@ -6,6 +6,7 @@ import { open, save } from "@tauri-apps/plugin-dialog";
 const csvData = ref<string[][] | null>(null);
 const errorMsg = ref("");
 const successMsg = ref("");
+const loadedFileName = ref("");
 
 const readCSV = async () => {
   try {
@@ -31,7 +32,8 @@ const readCSV = async () => {
     });
 
     csvData.value = data;
-    successMsg.value = `Archivo cargado: ${data.length} filas`;
+    loadedFileName.value = filePath.split(/[\\/]/).pop() || "archivo.csv";
+    successMsg.value = "";
     console.log("CSV leído:", data);
   } catch (error) {
     errorMsg.value = `Error al leer el archivo: ${error}`;
@@ -93,15 +95,26 @@ const processAndExport = async () => {
       </button>
     </div>
 
-
-    <div v-if="successMsg" style="color: green; margin-top: 1rem;">
-      ✓ {{ successMsg }}
+    <div v-if="csvData" class="file-loaded">
+      <div class="file-info">
+        📄 <strong>{{ loadedFileName }}</strong>
+      </div>
+      <div class="file-stats">
+        {{ csvData.length }} filas cargadas
+      </div>
     </div>
 
-    <div v-if="errorMsg" style="color: red; margin-top: 1rem;">
-      ✗ {{ errorMsg }}
+    <div v-if="successMsg" class="success-msg">
+      <span class="success-icon">✓</span>
+      <span>{{ successMsg }}</span>
     </div>
 
+    <div v-if="errorMsg" class="error-msg">
+      <span class="error-icon">✗</span>
+      <span>{{ errorMsg }}</span>
+    </div>
+
+    <div class="version">v0.1.0 by MaverickLegend</div>
   </main>
 </template>
 
@@ -135,24 +148,14 @@ const processAndExport = async () => {
   display: flex;
   flex-direction: column;
   justify-content: center;
+  padding: 2rem 5rem;
   margin-top: 1rem;
   gap: 1rem;
-}
-
-a {
-  font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
-}
-
-a:hover {
-  color: #535bf2;
 }
 
 h1 {
   text-align: center;
 }
-
 
 .btn {
   border-radius: 8px;
@@ -169,7 +172,6 @@ h1 {
   outline: none;
 }
 
-
 .btn:hover {
   border-color: #396cd8;
 }
@@ -179,6 +181,77 @@ h1 {
   background-color: #e8e8e8;
 }
 
+.file-loaded {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  background-color: #e3f2fd;
+  border-left: 4px solid #2196f3;
+  border-radius: 4px;
+  max-width: 400px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.file-info {
+  font-size: 1rem;
+  margin-bottom: 0.5rem;
+  color: #1565c0;
+}
+
+.file-stats {
+  font-size: 0.9rem;
+  color: #1976d2;
+  opacity: 0.8;
+}
+
+.success-msg {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  background-color: #e8f5e9;
+  border-left: 4px solid #4caf50;
+  border-radius: 4px;
+  max-width: 500px;
+  margin-left: auto;
+  margin-right: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #2e7d32;
+}
+
+.success-icon {
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+
+.error-msg {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  background-color: #ffebee;
+  border-left: 4px solid #f44336;
+  border-radius: 4px;
+  max-width: 500px;
+  margin-left: auto;
+  margin-right: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #c62828;
+}
+
+.error-icon {
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+
+.version {
+  position: fixed;
+  bottom: 1rem;
+  right: 1rem;
+  font-size: 0.85rem;
+  color: #999;
+  font-weight: 500;
+}
 
 @media (prefers-color-scheme: dark) {
   :root {
@@ -186,18 +259,42 @@ h1 {
     background-color: #2f2f2f;
   }
 
-  a:hover {
-    color: #24c8db;
-  }
-
-  input,
-  button {
+  .btn {
     color: #ffffff;
     background-color: #0f0f0f98;
   }
 
-  button:active {
+  .btn:active {
     background-color: #0f0f0f69;
+  }
+
+  .file-loaded {
+    background-color: #1a237e;
+    border-left-color: #3f51b5;
+  }
+
+  .file-info {
+    color: #90caf9;
+  }
+
+  .file-stats {
+    color: #64b5f6;
+  }
+
+  .success-msg {
+    background-color: #1b5e20;
+    border-left-color: #4caf50;
+    color: #a5d6a7;
+  }
+
+  .error-msg {
+    background-color: #b71c1c;
+    border-left-color: #f44336;
+    color: #ef9a9a;
+  }
+
+  .version {
+    color: #666;
   }
 }
 </style>

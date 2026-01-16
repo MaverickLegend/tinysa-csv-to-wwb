@@ -25,35 +25,31 @@ fn read_csv_file(file_path: &str) -> Result<Vec<Vec<String>>, String> {
 fn write_csv_file(file_path: &str, data: Vec<Vec<String>>) -> Result<(), String> {
     // Configurar el escritor con ',' como delimitador para WWB
     let mut wtr = csv::WriterBuilder::new()
-        .delimiter(b',') // WWB acepta coma, punto y coma o tab
+        .delimiter(b',')
         .from_path(file_path)
         .map_err(|e| e.to_string())?;
 
-    // Procesar y escribir cada fila (WWB solo necesita 2 columnas sin encabezado)
     for row in data.iter() {
-        // WWB necesita mínimo 2 columnas: Frecuencia (MHz) y Amplitud (dBm)
         if row.len() < 2 {
-            continue; // Saltar filas incompletas
+            continue;
         }
 
-        // Primera columna: Frecuencia en Hz -> MHz
-        let trimmed = row[0].trim();
-        let normalized = trimmed.replace(",", ".");
-
-        let frequency_mhz = match normalized.parse::<f64>() {
+        let col1 = row[0].trim().replace(",", ".");
+        let frequency = match col1.parse::<f64>() {
             Ok(num) => num / 1_000_000.0,
-            Err(_) => continue, // Saltar filas inválidas
+            Err(_) => continue,
         };
 
-        // Segunda columna: Amplitud (dBm) - mantener sin cambios
-        let amplitude = row[1].trim();
+        let col2 = row[1].trim().replace(",", ".");
+        let amplitude = match col2.parse::<f64>() {
+            Ok(num) => num,
+            Err(_) => continue,
+        };
 
-        // Escribir solo 2 columnas: frecuencia,amplitud
-        wtr.write_record(&[frequency_mhz.to_string(), amplitude.to_string()])
+        wtr.write_record(&[frequency.to_string(), amplitude.to_string()])
             .map_err(|e| e.to_string())?;
     }
 
-    // Asegurar que todo se escriba al disco
     wtr.flush().map_err(|e| e.to_string())?;
 
     Ok(())
